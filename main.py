@@ -36,9 +36,17 @@ class CardGame:
         self.drag_card_index = None
         self.drag_current_y = None
 
-        # Left side: list of cards
-        self.canvas = tk.Canvas(root, width=350, height=600, bg='white', relief=tk.SUNKEN, borderwidth=2)
-        self.canvas.pack(side=tk.LEFT, padx=10, pady=10)
+        # Left side: list of cards with scrollbar
+        self.canvas_frame = tk.Frame(root)
+        self.canvas_frame.pack(side=tk.LEFT, padx=10, pady=10, fill=tk.Y)
+        
+        self.canvas = tk.Canvas(self.canvas_frame, width=350, height=600, bg='white', relief=tk.SUNKEN, borderwidth=2)
+        self.scrollbar = tk.Scrollbar(self.canvas_frame, orient=tk.VERTICAL, command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+        
+        self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        
         self.canvas.bind('<Button-1>', self.start_drag)
         self.canvas.bind('<B1-Motion>', self.drag)
         self.canvas.bind('<ButtonRelease-1>', self.stop_drag)
@@ -161,6 +169,9 @@ class CardGame:
             y = CARD_PADDING + i * (CARD_HEIGHT + CARD_PADDING)
             newest = card.get('newest', False)
             self.draw_card_rect(card, i, y, highlight=(i == self.drag_card_index and self.dragging), newest=newest)
+        
+        # Update scroll region
+        self.canvas.config(scrollregion=self.canvas.bbox("all"))
 
     def draw_card_rect(self, card, index, y, highlight=False, newest=False):
         x = 10
@@ -192,7 +203,7 @@ class CardGame:
 
     def start_drag(self, event, index=None):
         # Find which card is under the mouse
-        y = event.y
+        y = self.canvas.canvasy(event.y)
         card_index = None
         for i in range(len(self.cards)):
             card_y = CARD_PADDING + i * (CARD_HEIGHT + CARD_PADDING)
@@ -202,15 +213,15 @@ class CardGame:
         
         if card_index is not None:
             self.drag_card_index = card_index
-            self.drag_current_y = event.y
+            self.drag_current_y = y
             self.dragging = True
 
     def drag(self, event):
         if not self.dragging or self.drag_card_index is None:
             return
         
-        self.drag_current_y = event.y
-        self.redraw_cards_while_dragging(event.y)
+        self.drag_current_y = self.canvas.canvasy(event.y)
+        self.redraw_cards_while_dragging(self.drag_current_y)
 
     def redraw_cards_while_dragging(self, mouse_y):
         self.canvas.delete("all")
@@ -229,6 +240,9 @@ class CardGame:
             y = CARD_PADDING + i * (CARD_HEIGHT + CARD_PADDING)
             is_dragged = (card is self.cards[self.drag_card_index])
             self.draw_card_rect(card, i, y, highlight=is_dragged)
+        
+        # Update scroll region
+        self.canvas.config(scrollregion=self.canvas.bbox("all"))
 
     def stop_drag(self, event):
         if not self.dragging or self.drag_card_index is None:
@@ -237,7 +251,7 @@ class CardGame:
             return
         
         # Calculate final target index
-        mouse_y = event.y
+        mouse_y = self.canvas.canvasy(event.y)
         target_index = max(0, min(len(self.cards) - 1, (mouse_y - CARD_PADDING) // (CARD_HEIGHT + CARD_PADDING)))
         
         # Only reorder if position changed
