@@ -1,22 +1,29 @@
-# Card Game
+# Vertailupeli
 
-A simple graphical card game built with Python and Tkinter.
+Vertailupeli on interaktiivinen korttipeli, joka on rakennettu Pythonilla ja Tkinterillä.
 
-## Installation
+## Asennus ja käynnistys
 
-1. Install Python 3.x (Tkinter is included)
-2. Run the game: `python main.py`
+### Vaihtoehto 1: Windows - Helpoin tapa
+1. Lataa ja asenna Python 3.x osoitteesta: https://www.python.org/downloads/
+   - **Tärkeä:** Valitse "Add Python to PATH" asennuksen aikana
+2. Lataa pelin tiedostot GitHubista
+3. Kaksoisklikkaa `run.bat` tiedostoa peliä käynnistääkseen
 
-## Game Rules
+### Vaihtoehto 2: Komentoriviltä
+1. Varmista että Python 3 on asennettu
+2. Avaa komentorivi ja siirry pelin hakemistoon
+3. Suorita: `python main.py`
 
-- Players take turns drawing cards with hidden numbers (1-10, 2 of each).
-- Choose from 3 random categories and provide an answer.
-- Cards are added to a list that can be reordered by dragging.
-- Reveal all numbers at the end by pressing "Paljasta".
+## Pelisäännöt
 
-## Controls
+- Pelaajat vuoroensa aikana antavat numeron "Anna numero" -painikkeella
+- Näytölle ilmestyy 3 satunnaista kategoriaa ja tekstikenttä vastauksen syöttöä varten
+- Vapaaehtoinen nimi voidaan lisätä
+- Noudata vastaus lähettää kortin listalle vasemmalle
+- Kortteja voi järjestellä vetämällä hiirellä
+- Kun haluat lopettaa, paina "Paljasta kaikki" piilottuneiden numeroiden näyttämiseksi
 
-- Click "Valmis" to draw a card and select a category.
-- Type your answer and press Enter or click Submit.
-- Drag cards to reorder them.
-- Click "Paljasta" to reveal numbers.
+## Kategoriat
+
+Kategoriat ladataan `categories.csv` tiedostosta. Voit muokata sitä tekstieditorissa lisätäksesi tai muuttaaksesi kategorioita.
