@@ -211,23 +211,28 @@ class CardGame:
                 card_index = i
                 break
         
-        if card_index is not None:
+        if card_index is not None and self.cards[card_index].get('newest', False):
             self.drag_card_index = card_index
             self.drag_current_y = y
             self.dragging = True
 
     def drag(self, event):
-        if not self.dragging or self.drag_card_index is None:
+        if not self.dragging or self.drag_card_index is None or self.drag_card_index >= len(self.cards):
+            self.dragging = False
+            self.drag_card_index = None
             return
         
         self.drag_current_y = self.canvas.canvasy(event.y)
         self.redraw_cards_while_dragging(self.drag_current_y)
 
     def redraw_cards_while_dragging(self, mouse_y):
+        if self.drag_card_index is None or self.drag_card_index >= len(self.cards):
+            return
+        
         self.canvas.delete("all")
         
         # Calculate target index based on mouse position
-        target_index = max(0, min(len(self.cards) - 1, (mouse_y - CARD_PADDING) // (CARD_HEIGHT + CARD_PADDING)))
+        target_index = int(max(0, min(len(self.cards) - 1, (mouse_y - CARD_PADDING) // (CARD_HEIGHT + CARD_PADDING))))
         
         # Create a temporary list with the dragged card removed
         temp_cards = self.cards[:self.drag_card_index] + self.cards[self.drag_card_index + 1:]
@@ -245,14 +250,15 @@ class CardGame:
         self.canvas.config(scrollregion=self.canvas.bbox("all"))
 
     def stop_drag(self, event):
-        if not self.dragging or self.drag_card_index is None:
+        if not self.dragging or self.drag_card_index is None or self.drag_card_index >= len(self.cards):
             self.dragging = False
             self.drag_card_index = None
+            self.redraw_cards()
             return
         
         # Calculate final target index
         mouse_y = self.canvas.canvasy(event.y)
-        target_index = max(0, min(len(self.cards) - 1, (mouse_y - CARD_PADDING) // (CARD_HEIGHT + CARD_PADDING)))
+        target_index = int(max(0, min(len(self.cards) - 1, (mouse_y - CARD_PADDING) // (CARD_HEIGHT + CARD_PADDING))))
         
         # Only reorder if position changed
         if target_index != self.drag_card_index:
