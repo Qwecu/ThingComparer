@@ -188,7 +188,7 @@ class CardGame:
             self.canvas.create_text(x + w - 10, y + 5, text=card['name'], anchor="ne", font=("Arial", 10))
         self.canvas.create_text(x + 10, y + 20, text=card['answer'], anchor="nw", font=("Arial", 10, "bold"), width=w - 20)
         if card.get('revealed'):
-            self.canvas.create_text(x + 10, y + h - 5, text=str(card['number']), anchor="sw", font=("Arial", 10))
+            self.canvas.create_text(x + w // 2, y + h // 2, text=str(card['number']), anchor="center", font=("Arial", 24, "bold"))
 
     def start_drag(self, event, index=None):
         # Find which card is under the mouse
@@ -254,9 +254,11 @@ class CardGame:
             messagebox.showinfo("Tieto", "Ei kortteja näytettävänä!")
             return
         
-        for card in self.cards:
-            card['revealed'] = True
-        self.redraw_cards()
+        result = messagebox.askyesno("Vahvistus", "Haluatko varmasti lopettaa pelin ja paljastaa kaikki salaisuudet?")
+        if result:
+            for card in self.cards:
+                card['revealed'] = True
+            self.redraw_cards()
 
 if __name__ == "__main__":
     root = tk.Tk()
